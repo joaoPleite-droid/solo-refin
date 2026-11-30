@@ -1,5 +1,5 @@
 import type { FormState, buildCrmPayload } from "./simular";
-import type { Tracking } from "./tracking";
+import { ATTRIBUTION_KEYS, type Tracking } from "./tracking";
 
 export type LeadPayload = {
   /** Estado bruto do formulário (o servidor revalida a partir dele). */
@@ -18,10 +18,16 @@ export async function submitLeadToCRM(
   payload: LeadPayload,
 ): Promise<{ ok: boolean }> {
   try {
+    // Atribuição em formato plano (na raiz) e também aninhada em `tracking`.
+    const flat: Record<string, string> = {
+      event_id: payload.tracking.event_id,
+      protocolo: payload.tracking.protocolo,
+    };
+    for (const k of ATTRIBUTION_KEYS) flat[k] = payload.tracking[k];
     const res = await fetch("/api/lead", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(payload),
+      body: JSON.stringify({ ...flat, ...payload }),
     });
     return { ok: res.ok };
   } catch {

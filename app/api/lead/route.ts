@@ -6,7 +6,9 @@ export const runtime = "nodejs";
 
 const TRACKING_KEYS = [
   "utm_source", "utm_medium", "utm_campaign", "utm_content", "utm_term",
-  "fbclid", "fbp", "fbc", "event_id", "page_url", "referrer", "protocolo",
+  "fbclid", "fbp", "fbc", "gclid", "gbraid", "wbraid", "gclsrc",
+  "_gcl_aw", "_ga", "_ga_session",
+  "event_id", "page_url", "referrer", "protocolo",
 ] as const;
 
 export async function POST(req: Request) {

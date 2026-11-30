@@ -99,5 +99,28 @@ export function buildLeadWebhookPayload(
     utm_campaign: tracking.utm_campaign || undefined,
     utm_content: tracking.utm_content || undefined,
     utm_term: tracking.utm_term || undefined,
+    // Atribuição completa (Meta, Google Ads e GA4), em formato plano e em
+    // `tracking`: o webhook de retorno (/api/webhooks/crm) usa fbc/fbp/event_id
+    // para enviar as conversões offline à Meta.
+    fbclid: tracking.fbclid || undefined,
+    fbc: tracking.fbc || undefined,
+    fbp: tracking.fbp || undefined,
+    gclid: tracking.gclid || undefined,
+    gbraid: tracking.gbraid || undefined,
+    wbraid: tracking.wbraid || undefined,
+    gclsrc: tracking.gclsrc || undefined,
+    _gcl_aw: tracking._gcl_aw || undefined,
+    _ga: tracking._ga || undefined,
+    _ga_session: tracking._ga_session || undefined,
+    event_id: tracking.event_id || undefined,
+    protocolo: tracking.protocolo || undefined,
+    valor_credito: form.amountCents / 100,
+    cidade: form.city || undefined,
+    uf: form.addrUf || undefined,
+    tracking: {
+      ...Object.fromEntries(
+        Object.entries(tracking).filter(([, v]) => v),
+      ),
+    },
   };
 }

@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import ButtonGlow from "@/components/ButtonGlow";
 import MetaPixel from "@/components/MetaPixel";
 import CookieBanner from "@/components/CookieBanner";
+import TrackingProvider from "@/components/TrackingProvider";
 import { PIXEL_ID } from "@/lib/metaPixel";
 import "./globals.css";
 
@@ -66,6 +67,7 @@ export default function RootLayout({
           />
         </noscript>
         {children}
+        <TrackingProvider />
         <ButtonGlow />
         <MetaPixel />
         <CookieBanner />

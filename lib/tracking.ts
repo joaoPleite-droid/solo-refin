@@ -9,6 +9,15 @@ export type Tracking = {
   fbclid: string;
   fbp: string;
   fbc: string;
+  /** Google Ads: identificadores de clique e cookie de conversão. */
+  gclid: string;
+  gbraid: string;
+  wbraid: string;
+  gclsrc: string;
+  _gcl_aw: string;
+  /** Google Analytics 4: client id (_ga) e cookie de sessão (_ga_<ID>). */
+  _ga: string;
+  _ga_session: string;
   /** Mesmo ID para o Pixel (navegador) e a API de Conversões (servidor): deduplica o evento. */
   event_id: string;
   page_url: string;
@@ -30,9 +39,32 @@ const KEYS = [
   "utm_content",
   "utm_term",
   "fbclid",
+  "gclid",
+  "gbraid",
+  "wbraid",
+  "gclsrc",
 ] as const;
 
-const STORE = "solo_tracking_v1";
+/** Campos de atribuição enviados ao CRM (planos e dentro de `tracking`). */
+export const ATTRIBUTION_KEYS = [
+  "utm_source",
+  "utm_medium",
+  "utm_campaign",
+  "utm_content",
+  "utm_term",
+  "fbclid",
+  "fbp",
+  "fbc",
+  "gclid",
+  "gbraid",
+  "wbraid",
+  "gclsrc",
+  "_gcl_aw",
+  "_ga",
+  "_ga_session",
+] as const;
+
+const STORE = "solo_attribution_data";
 const EVENT_ID = "solo_event_id_v1";
 
 function readCookie(name: string) {
@@ -72,17 +104,44 @@ export function captureTracking(): Tracking {
   const t: Record<string, string> = {};
   for (const k of KEYS) t[k] = params.get(k) || (saved[k] ?? "");
 
-  // _fbc: cookie do Meta; se não existir mas há fbclid, monta no formato oficial.
-  const fbp = readCookie("_fbp");
-  // Cookie do Meta vence; senão, um fbclid novo na URL gera um _fbc novo;
-  // sem fbclid novo, mantém o da sessão.
+  // Meta: o cookie vence; sem ele, monta o _fbc oficial a partir do fbclid,
+  // preservando o carimbo de tempo do primeiro clique; senão, usa o da sessão.
+  const fbp = readCookie("_fbp") || (saved.fbp ?? "");
   let fbc = readCookie("_fbc");
   if (!fbc) {
     const urlFbclid = params.get("fbclid");
-    fbc = urlFbclid
-      ? `fb.1.${Date.now()}.${urlFbclid}`
-      : (saved.fbc ?? "");
+    if (urlFbclid) {
+      fbc =
+        saved.fbc && saved.fbc.endsWith(`.${urlFbclid}`)
+          ? saved.fbc
+          : `fb.1.${Date.now()}.${urlFbclid}`;
+    } else {
+      fbc = saved.fbc ?? "";
+    }
   }
+
+  // Google Ads: gclid da URL ou, se faltar, a última parte do cookie _gcl_aw
+  // (formato GCL.<timestamp>.<gclid>).
+  const gclAw = readCookie("_gcl_aw") || (saved._gcl_aw ?? "");
+  const gclidFromCookie = gclAw ? (gclAw.split(".").pop() ?? "") : "";
+  const gclid = params.get("gclid") || gclidFromCookie || (saved.gclid ?? "");
+
+  // GA4: client id (_ga) e o cookie de sessão, que se chama _ga_<ID do fluxo>.
+  const ga = readCookie("_ga") || (saved._ga ?? "");
+  let gaSession = "";
+  for (const part of document.cookie.split("; ")) {
+    const eq = part.indexOf("=");
+    const name = eq === -1 ? part : part.slice(0, eq);
+    if (name.startsWith("_ga_")) {
+      try {
+        gaSession = decodeURIComponent(part.slice(eq + 1));
+      } catch {
+        gaSession = part.slice(eq + 1);
+      }
+      break;
+    }
+  }
+  gaSession = gaSession || (saved._ga_session ?? "");
 
   let eventId = store?.getItem(EVENT_ID) ?? "";
   if (!eventId) {
@@ -103,6 +162,13 @@ export function captureTracking(): Tracking {
     fbclid: t.fbclid,
     fbp,
     fbc,
+    gclid,
+    gbraid: t.gbraid,
+    wbraid: t.wbraid,
+    gclsrc: t.gclsrc,
+    _gcl_aw: gclAw,
+    _ga: ga,
+    _ga_session: gaSession,
     event_id: eventId,
     page_url: window.location.href,
     referrer: document.referrer,

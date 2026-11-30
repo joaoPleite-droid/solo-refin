@@ -60,6 +60,16 @@ para isso, então vira nota no lead.
   `Lead` (envio final, com o mesmo `event_id` enviado ao CRM) e `DisqualifiedLead` (bloqueio de elegibilidade).
 - O Pixel só é carregado depois que o visitante clica em "Aceitar" no aviso de cookies (consentimento em `localStorage`, `lib/consent.ts`) e se `NEXT_PUBLIC_META_PIXEL_ID` estiver definido. Sem um dos dois, nenhum script é carregado e todas as chamadas viram no-op.
 
+## Atribuição completa e conversões offline (Meta CAPI)
+
+- `components/TrackingProvider.tsx` (no layout) captura, na entrada e de novo após 1,5 s, UTMs, `fbclid`/`fbc`/`fbp`, `gclid`/`gbraid`/`wbraid`/`gclsrc`/`_gcl_aw` e `_ga`/`_ga_session`, e guarda em `sessionStorage` (`solo_attribution_data`). Tudo vai ao CRM no envio do `/simular`, em formato plano e dentro de `tracking`.
+- `POST /api/webhooks/crm` recebe do CRM a mudança de etapa e envia o evento offline à Meta (`lib/metaCapi.ts`, dados do usuário com SHA-256). Autenticação: `CRM_WEBHOOK_SECRET` no header `x-webhook-secret` ou em `?secret=`.
+  - `aprovado`, `approved`, `proposta_aprovada` → `SubmitApplication` (com valor, BRL)
+  - `pago`, `won`, `ganho`, `contrato_pago`, `liquidado` → `Purchase` (com valor, BRL)
+  - `recusado`, `lost`, `perdido` → `CRM_Rejected`
+  - Outras etapas são ignoradas (200). O valor vem de `valor_credito`/`valorCredito`/`valor`/`value`.
+- Variáveis novas: `CRM_WEBHOOK_SECRET`, `META_CAPI_ACCESS_TOKEN` (e `META_CAPI_TEST_EVENT_CODE`, opcional). Sem o segredo ou o token, o endpoint responde 503.
+
 ## Dados da empresa
 
 Razão social, CNPJ, endereço, telefone, WhatsApp, e-mail e horário ficam em `lib/site.ts` (fonte única do rodapé, FAQ, `/privacidade` e `/termos`). O indicador de horário da Hero (`components/AvailabilityIndicator.tsx`) usa 08h30–18h00 (horário de Brasília): mantenha em sincronia com `site.hours`.
