@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import Script from "next/script";
 import { CONSENT_EVENT, getConsent } from "@/lib/consent";
+import { PIXEL_ID } from "@/lib/metaPixel";
 
 /**
  * Script oficial do Meta Pixel. Só é carregado se NEXT_PUBLIC_META_PIXEL_ID
@@ -10,7 +11,7 @@ import { CONSENT_EVENT, getConsent } from "@/lib/consent";
  * cookies no aviso. Sem um dos dois, o site funciona e nenhum evento é enviado.
  */
 export default function MetaPixel() {
-  const id = process.env.NEXT_PUBLIC_META_PIXEL_ID?.trim();
+  const id = PIXEL_ID;
   const [consented, setConsented] = useState(false);
 
   useEffect(() => {

@@ -1,5 +1,9 @@
 // Helper tipado do Meta Pixel. Sem Pixel instalado (sem ID), tudo vira no-op.
 
+/** ID do Pixel: variável de ambiente, com o Pixel da Solopromotora como padrão. */
+export const PIXEL_ID =
+  process.env.NEXT_PUBLIC_META_PIXEL_ID?.trim() || "889770323252456";
+
 export type MetaStandardEvent =
   | "PageView"
   | "ViewContent"

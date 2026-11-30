@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import ButtonGlow from "@/components/ButtonGlow";
 import MetaPixel from "@/components/MetaPixel";
 import CookieBanner from "@/components/CookieBanner";
+import { PIXEL_ID } from "@/lib/metaPixel";
 import "./globals.css";
 
 const title =
@@ -54,6 +55,16 @@ export default function RootLayout({
         />
       </head>
       <body>
+        <noscript>
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            height="1"
+            width="1"
+            style={{ display: "none" }}
+            src={`https://www.facebook.com/tr?id=${PIXEL_ID}&ev=PageView&noscript=1`}
+            alt=""
+          />
+        </noscript>
         {children}
         <ButtonGlow />
         <MetaPixel />
