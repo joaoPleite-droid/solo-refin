@@ -73,7 +73,30 @@ export async function POST(req: Request) {
       console.error("[api/lead] CRM respondeu", res.status);
       return NextResponse.json({ ok: false, error: "crm_error" }, { status: 502 });
     }
-    return NextResponse.json({ ok: true, forwarded: true });
+
+    // O CRM envia o Lead à Meta com o ID "lead_<id do lead no CRM>". Se a
+    // resposta trouxer esse ID, devolvemos ao navegador para o Pixel usar o
+    // mesmo event_id e a Meta contar um só Lead (deduplicação).
+    let leadId = "";
+    let crmKeys = "";
+    try {
+      const j = (await res.json()) as unknown;
+      const o = (j && typeof j === "object" ? j : {}) as Record<string, unknown>;
+      const nested = (v: unknown) =>
+        v && typeof v === "object" ? (v as Record<string, unknown>) : {};
+      crmKeys = Object.keys(o).join(",");
+      const cand = [
+        o.lead_id, o.leadId, o.id,
+        nested(o.lead).id, nested(o.data).id, nested(o.data).lead_id,
+      ].find((v) => typeof v === "string" && /^[0-9a-f-]{20,40}$/i.test(v));
+      if (typeof cand === "string") leadId = cand;
+    } catch {
+      /* resposta sem JSON: segue sem o ID */
+    }
+    console.log(
+      `[api/lead] CRM ok. lead_id na resposta: ${leadId ? "sim" : "nao"} (chaves: ${crmKeys || "-"})`,
+    );
+    return NextResponse.json({ ok: true, forwarded: true, leadId: leadId || undefined });
   } catch (err) {
     console.error("[api/lead] falha ao chamar o CRM:", (err as Error).name);
     return NextResponse.json({ ok: false, error: "crm_unreachable" }, { status: 502 });

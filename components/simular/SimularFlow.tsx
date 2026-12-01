@@ -232,7 +232,8 @@ export default function SimularFlow() {
       );
       return;
     }
-    // Lead: mesmo event_id do payload enviado ao CRM (desduplica com a CAPI).
+    // Lead: o CRM envia o Lead à Meta como "lead_<id do lead>". Usando o mesmo
+    // ID aqui, a Meta junta os dois e conta um só. Sem o ID, cai no event_id da sessão.
     fire(
       "Lead",
       {
@@ -240,7 +241,7 @@ export default function SimularFlow() {
         currency: "BRL",
         content_name: "Proposta_Refinanciamento_Auto",
       },
-      { id: trk.event_id, once: true },
+      { id: r.leadId ? `lead_${r.leadId}` : trk.event_id, once: true },
     );
     setProtocol(proto);
     setDir(1);

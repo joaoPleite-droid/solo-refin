@@ -16,7 +16,7 @@ export type LeadPayload = {
  */
 export async function submitLeadToCRM(
   payload: LeadPayload,
-): Promise<{ ok: boolean }> {
+): Promise<{ ok: boolean; leadId?: string }> {
   try {
     // Atribuição em formato plano (na raiz) e também aninhada em `tracking`.
     const flat: Record<string, string> = {
@@ -29,7 +29,15 @@ export async function submitLeadToCRM(
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ ...flat, ...payload }),
     });
-    return { ok: res.ok };
+    if (!res.ok) return { ok: false };
+    let leadId: string | undefined;
+    try {
+      const j = (await res.json()) as { leadId?: unknown };
+      if (typeof j.leadId === "string") leadId = j.leadId;
+    } catch {
+      /* sem corpo JSON: segue sem o ID */
+    }
+    return { ok: true, leadId };
   } catch {
     return { ok: false };
   }
