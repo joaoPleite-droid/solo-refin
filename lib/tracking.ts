@@ -6,6 +6,7 @@ export type Tracking = {
   utm_campaign: string;
   utm_content: string;
   utm_term: string;
+  utm_id: string;
   fbclid: string;
   fbp: string;
   fbc: string;
@@ -38,6 +39,7 @@ const KEYS = [
   "utm_campaign",
   "utm_content",
   "utm_term",
+  "utm_id",
   "fbclid",
   "gclid",
   "gbraid",
@@ -52,6 +54,7 @@ export const ATTRIBUTION_KEYS = [
   "utm_campaign",
   "utm_content",
   "utm_term",
+  "utm_id",
   "fbclid",
   "fbp",
   "fbc",
@@ -159,6 +162,7 @@ export function captureTracking(): Tracking {
     utm_campaign: t.utm_campaign,
     utm_content: t.utm_content,
     utm_term: t.utm_term,
+    utm_id: t.utm_id,
     fbclid: t.fbclid,
     fbp,
     fbc,

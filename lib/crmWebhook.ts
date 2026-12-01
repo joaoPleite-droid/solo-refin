@@ -99,6 +99,7 @@ export function buildLeadWebhookPayload(
     utm_campaign: tracking.utm_campaign || undefined,
     utm_content: tracking.utm_content || undefined,
     utm_term: tracking.utm_term || undefined,
+    utm_id: tracking.utm_id || undefined,
     // Atribuição completa (Meta, Google Ads e GA4), em formato plano e em
     // `tracking`: o webhook de retorno (/api/webhooks/crm) usa fbc/fbp/event_id
     // para enviar as conversões offline à Meta.

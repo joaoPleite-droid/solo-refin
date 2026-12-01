@@ -68,6 +68,7 @@ para isso, então vira nota no lead.
   - `pago`, `won`, `ganho`, `contrato_pago`, `liquidado` → `Purchase` (com valor, BRL)
   - `recusado`, `lost`, `perdido` → `CRM_Rejected`
   - Outras etapas são ignoradas (200). O valor vem de `valor_credito`/`valorCredito`/`valor`/`value`.
+- **Atenção (duplicidade):** o CRM Whats Profissional informa que envia a conversão de venda à Meta sozinho, a partir dos campos de rastreio (`fbc`, `fbp`, `fbclid`, `gclid`, `_ga`, `_gcl_aw`, UTMs, `utm_id`) recebidos no Lead Webhook. Enquanto isso valer, **não** configure o `/api/webhooks/crm` no CRM, para a mesma venda não ir duas vezes à Meta. O endpoint fica como reserva.
 - Variáveis novas: `CRM_WEBHOOK_SECRET`, `META_CAPI_ACCESS_TOKEN` (e `META_CAPI_TEST_EVENT_CODE`, opcional). Sem o segredo ou o token, o endpoint responde 503.
 
 ## Dados da empresa

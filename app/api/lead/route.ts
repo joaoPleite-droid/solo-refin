@@ -5,7 +5,7 @@ import { buildLeadWebhookPayload } from "@/lib/crmWebhook";
 export const runtime = "nodejs";
 
 const TRACKING_KEYS = [
-  "utm_source", "utm_medium", "utm_campaign", "utm_content", "utm_term",
+  "utm_source", "utm_medium", "utm_campaign", "utm_content", "utm_term", "utm_id",
   "fbclid", "fbp", "fbc", "gclid", "gbraid", "wbraid", "gclsrc",
   "_gcl_aw", "_ga", "_ga_session",
   "event_id", "page_url", "referrer", "protocolo",
